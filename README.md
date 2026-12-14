@@ -1,5 +1,7 @@
 # Conversation Core
 
+[日本語で読む](README.ja.md) · [Reproduce with synthetic data](#quick-start)
+
 [![CI](https://github.com/shironenana-ops/conversation-core/actions/workflows/ci.yml/badge.svg)](https://github.com/shironenana-ops/conversation-core/actions/workflows/ci.yml)
 
 Conversation Core is an experimental open format and reference implementation for extracting, reviewing, and migrating conversational patterns and relational context between AI systems.
