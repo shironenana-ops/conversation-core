@@ -32,3 +32,23 @@ jobs:
 
       - name: Build and test
         run: npm run check
+      - name: Reproduce the checked-in synthetic example
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$(mktemp -d "${RUNNER_TEMP}/conversation-core-evidence.XXXXXX")"
+          echo "evidence_dir=$evidence" >> "$GITHUB_ENV"
+          node dist/cli.js extract fixtures/synthetic/conversation.json --output "$evidence/conversation_core.json"
+          node dist/cli.js validate "$evidence/conversation_core.json" | tee "$evidence/validation.txt"
+          printf 'scope=synthetic-fixture-only\ncommit=%s\nnode=%s\n' "$(git rev-parse HEAD)" "$(node --version)" > "$evidence/provenance.txt"
+      - name: Attach synthetic evidence to the reviewed default-branch run
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: conversation-core-synthetic-evidence
+          path: |
+            ${{ env.evidence_dir }}/conversation_core.json
+            ${{ env.evidence_dir }}/validation.txt
+            ${{ env.evidence_dir }}/provenance.txt
+          if-no-files-found: error
+          retention-days: 14
